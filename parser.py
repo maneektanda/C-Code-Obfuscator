@@ -4,7 +4,7 @@ import tree_sitter_c
 language = Language(tree_sitter_c.language())
 parser = Parser(language)
 
-with open("another_test.c", "rb") as file:
+with open("results/bad_another_test.c", "rb") as file:
     source_code = file.read()
 
 tree = parser.parse(source_code)
@@ -26,10 +26,11 @@ def find_edits(node: Node) -> None:
         if node.text in identifiers:
             edits.append((node.start_byte, node.end_byte, identifiers[node.text]))
 
-        elif (node.parent.type[-10:] == "declarator") or (node.parent.type[-11:] == "declaration"):
-            identifiers[node.text] = new_identifier
-            new_identifier += 1
-            edits.append((node.start_byte, node.end_byte, identifiers[node.text]))
+        elif (node.parent.type[-10:] == "declarator") or (node.parent.type[-11:] == "declaration") or (node.parent.type == "preproc_def") or (node.parent.type == "preproc_ifdef"):
+            if node.text != b"main":
+                identifiers[node.text] = new_identifier
+                new_identifier += 1
+                edits.append((node.start_byte, node.end_byte, identifiers[node.text]))
     
     elif (node.type == "string_content") and (node.parent.parent.type == "argument_list"):
         edits.append((node.start_byte, node.end_byte, new_identifier))
@@ -70,54 +71,4 @@ with open("output.c", "wb") as file:
 # then need to start picking some test cases that succesfully transform
 # run on the vm and get that up and running
 # what models are successfully getting correct results (true/false negatives and positives)
-# 
-
-
-
-
-# def identifier_is_user_defined(node: Node) -> bool:
-#     if node.text in identifiers:
-#         return True
-#     elif node.parent.type[-10:] == "declarator":
-#         identifiers[node.text] = new_identifier
-#         new_identifier += 1
-#         return True
-#     return False
-
-
-
-# def tree_traversal(tree: Node) -> None:
-#     for node in tree.root_node.children:
-#         print(node.type)
-#         if node.type == "function_definition":
-#             for sub_node in node.children:
-#                 print(sub_node.type)
-
-
-# def tree_traversal(node: Node) -> None:
-#     if node.children:
-#         print("#### NODE CHILDREN BEGIN ####")
-#         for child in node.children:
-#             print(child.type)
-#             tree_traversal(child)
-#         print("#### NODE CHILDREN END ####")
-#         # for child in node.children:
-#         #     tree_traversal(child)
-#     else:
-#         print("#### NODE TEXT ####")
-#         print(node.text)
-
-
-# def tree_traversal(node: Node) -> None:
-#     if node.children:
-#         for child in node.children:
-#             tree_traversal(child)
-#         # for child in node.children:
-#         #     tree_traversal(child)
-#     else:
-#         path = node.type
-#         parent = node.parent
-#         while parent:
-#             path = parent.type + " -> " + path
-#             parent = parent.parent
-#         print(path)
+#
