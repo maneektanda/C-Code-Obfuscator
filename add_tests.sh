@@ -37,9 +37,9 @@ TESTS=$1
 
 # download the tests, this will create a folder called "testcases"4
 git sparse-checkout add "$TESTS"
-git fetch origin master
-git reset --mixed origin/master >/dev/null
-git checkout HEAD -- "$TESTS"
+git fetch juliet_test_suite master
+#git reset --mixed origin/master >/dev/null
+git checkout juliet_test_suite/master -- "$TESTS"
 
 # get the specific CWE ID for these tests
 CWE_ID=$(echo $TESTS | sed -n 's/.*\(CWE[^_]*\).*/\1/p')
