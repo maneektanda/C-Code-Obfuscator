@@ -36,7 +36,7 @@ preprocess() {
 TESTS=$1
 
 # download the tests, this will create a folder called "testcases"4
-git sparse-checkout add "$TESTS"
+#git sparse-checkout add "$TESTS"
 git fetch juliet_test_suite master
 #git reset --mixed origin/master >/dev/null
 git checkout juliet_test_suite/master -- "$TESTS"
