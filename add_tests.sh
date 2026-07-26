@@ -66,8 +66,6 @@ if [ ! -f "expected_results.csv" ]; then
     echo "New Test Name,Original Test Name,CWE ID ("Good" for no vulnerability)" > "$CWE_ID/expected_results.csv"
 fi
 
-# preprocess needs, the original file, good name, bad name, result
-
 for original_test_file in "$CWE_ID/original_tests"/*; do
     # generate a random string 10 characters long, use this to create the good and bad file names
     RANDOM_NAME=$(cat /dev/urandom | LC_ALL=C tr -dc 'a-zA-Z0-9' | fold -w 10 | head -n 1)
@@ -85,6 +83,3 @@ done
 # create a new directory to put the obfuscated split tests in
 mkdir -p $CWE_ID/obfuscated_split_tests
 python3 obfuscator.py "$CWE_ID/split_tests" "$CWE_ID/obfuscated_split_tests"
-
-# preprocess "$1" "$GOOD_NAME" -DOMITBAD -DINCLUDEMAIN
-# preprocess "$1" "$BAD_NAME" -DOMITGOOD -DINCLUDEMAIN
