@@ -3,6 +3,7 @@ import tree_sitter_c
 import sys
 from pathlib import Path
 
+
 def find_edits(node: Node) -> None:
     global new_identifier
     if node.type == "comment":
