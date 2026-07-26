@@ -35,12 +35,6 @@ preprocess() {
 # variable for the subfolder location in the git repo
 TESTS=$1
 
-# download the tests, this will create a folder called "testcases"4
-#git sparse-checkout add "$TESTS"
-git fetch juliet_test_suite master
-#git reset --mixed origin/master >/dev/null
-git checkout juliet_test_suite/master -- "$TESTS"
-
 # get the specific CWE ID for these tests
 CWE_ID=$(echo $TESTS | sed -n 's/.*\(CWE[^_]*\).*/\1/p')
 
@@ -48,9 +42,18 @@ CWE_ID=$(echo $TESTS | sed -n 's/.*\(CWE[^_]*\).*/\1/p')
 # (-p ensures any required parent folders are also created i.e. $CWE_ID is also created here)
 mkdir -p ../Juliet_Tests/$CWE_ID/1_original_tests
 
-# move the tests into the new folder and delete the old empty folder
-mv "$TESTS"/* ../Juliet_Tests/$CWE_ID/1_original_tests
-rm -rf testcases
+# download the tests, this will create a folder called "testcases"4
+#git sparse-checkout add "$TESTS"
+git fetch juliet_test_suite master
+#git reset --mixed origin/master >/dev/null
+#git checkout juliet_test_suite/master -- "$TESTS"
+
+git archive juliet_test_suite/master "$TESTS" | tar -x -C ../Juliet_Tests/$CWE_ID/1_original_tests --strip-components=3
+
+
+# # move the tests into the new folder and delete the old empty folder
+# mv "../Juliet_Tests/$CWE_ID/1_original_tests/$TESTS"/* ../Juliet_Tests/$CWE_ID/1_original_tests
+# rm -rf ../Juliet_Tests/$CWE_ID/testcases
 
 # Remove files that are not type .c and don't end in a number
 LC_ALL=C find ../Juliet_Tests/$CWE_ID/1_original_tests -maxdepth 1 -type f ! -name '*[0-9].c' -delete
